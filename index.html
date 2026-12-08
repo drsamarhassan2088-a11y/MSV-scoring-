@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Metric Significance Value (MSV) interactive scoring framework for analytical chemistry assessment metrics.">
+<title>MSV Scoring Tool | Metric Significance Value</title>
+<script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=f2MR2KpZSS9tfFL_mgWtNAtFQiMp5VQmTzK620bTIQHbCfVZ4ckwmzQ8sGESgDMRRYUGESm4f6Mxmrt9p_VPAokz0_EPYM0-0tNm3-HrgfwpaWELaaT-90UyMSF-YMR1WamfzVOrKdCIm_M7eumPWBXKp0YWoQ2IDwSayO1YO9TQndL10ESz6xOK2WyeBdhwmEsxiYvO8HGlmhzbcEMwu9nFvVck_Dw3IQ-oIhkKMM0IE15iq5chER-sp5j2_4AkkxWrZnRoRx6kgfOAdoP6BN3GhLLN2UOYMFAl3CJmlgD3vS6azppQeuWEb2yPd--N" charset="UTF-8"></script><style>
+:root{
+  --navy:#17324d; --ink:#243447; --muted:#64748b; --line:#dce5ec;
+  --paper:#f4f7fa; --white:#fff; --darkgreen:#14532d; --green:#16a34a;
+  --amber:#d97706; --red:#dc2626; --blue:#2563eb;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.5}
+header{background:linear-gradient(125deg,#102a43,#245477);color:white;padding:34px 20px 30px}
+.hero{max-width:1120px;margin:auto}
+.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.75rem;font-weight:800;color:#c6e4f6}
+h1{font-size:clamp(2rem,4vw,3rem);line-height:1.1;margin:8px 0}
+header p{max-width:760px;color:#e3eef5;margin:12px 0 0}
+main{max-width:1120px;margin:24px auto;padding:0 18px 50px}
+.panel{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:20px;box-shadow:0 5px 20px rgba(25,48,70,.045)}
+h2{font-size:1.25rem;color:var(--navy);margin:0 0 12px}
+.intro{color:var(--muted);margin:0}
+.dashboard{display:grid;grid-template-columns: minmax(220px, .8fr) 2fr;gap:22px;align-items:center}
+.overall-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.ring{--value:0;--ring-color:var(--muted);width:150px;height:150px;border-radius:50%;background:conic-gradient(var(--ring-color) calc(var(--value)*1%),#e8edf2 0);display:grid;place-items:center;position:relative;flex:0 0 auto}
+.ring:before{content:"";position:absolute;inset:13px;background:white;border-radius:50%}
+.ring-content{position:relative;text-align:center;z-index:1}
+.ring-score{font-size:2rem;font-weight:850;line-height:1;color:var(--navy);font-variant-numeric:tabular-nums}
+.ring-denom{font-size:.8rem;color:var(--muted);font-weight:650}
+.status{font-weight:800;font-size:1.05rem;margin-top:7px}
+.status-note{font-size:.88rem;color:var(--muted);max-width:270px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:#f7fafc;border:1px solid var(--line);border-radius:12px;padding:13px}
+.stat strong{display:block;font-size:1.35rem;color:var(--navy);font-variant-numeric:tabular-nums}
+.stat span{font-size:.78rem;color:var(--muted)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;font-size:.82rem;color:var(--muted)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+.question{border:1px solid var(--line);border-radius:15px;padding:18px;margin:14px 0;background:#fff}
+.qtop{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center}
+.qnum{font-size:.76rem;font-weight:800;letter-spacing:.08em;color:var(--blue);text-transform:uppercase}
+.qtitle{font-weight:750;color:var(--navy);font-size:1rem;margin:3px 0 0}
+.qdesc{font-size:.88rem;color:var(--muted);margin:9px 0 13px}
+.mini-wrap{display:flex;align-items:center;gap:10px}
+.mini-ring{--value:0;--ring-color:#cbd5e1;width:54px;height:54px;border-radius:50%;background:conic-gradient(var(--ring-color) calc(var(--value)*1%),#edf1f5 0);display:grid;place-items:center;position:relative;flex:0 0 auto}
+.mini-ring:before{content:"";position:absolute;inset:6px;background:white;border-radius:50%}
+.mini-ring span{position:relative;font-size:.78rem;font-weight:850;color:var(--navy)}
+.mini-label{font-size:.73rem;color:var(--muted);max-width:86px}
+.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0;pointer-events:none}
+.choice label{display:flex;flex-direction:column;gap:4px;height:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;cursor:pointer;background:#fbfdff;transition:.15s}
+.choice label:hover{border-color:#8aa8c1;background:#f4f9fd}
+.choice input:checked+label{border:2px solid var(--choice-color);padding:10px 11px;background:var(--choice-bg);box-shadow:0 0 0 2px color-mix(in srgb,var(--choice-color) 10%,transparent)}
+.choice input:focus-visible+label{outline:3px solid #93c5fd;outline-offset:2px}
+.choice strong{font-size:.88rem;color:var(--navy)}
+.choice .points{font-weight:850;color:var(--choice-color);font-size:.9rem}
+.choice small{font-size:.78rem;color:#586879;line-height:1.4}
+.choice.fulfilled{--choice-color:var(--green);--choice-bg:#f0fdf4}
+.choice.partial{--choice-color:var(--amber);--choice-bg:#fffbeb}
+.choice.not{--choice-color:var(--red);--choice-bg:#fef2f2}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+button{border:0;border-radius:10px;padding:11px 17px;font-weight:750;font-size:.9rem;cursor:pointer}
+.primary{background:var(--navy);color:white}
+.secondary{background:#eaf0f5;color:var(--navy)}
+button:hover{filter:brightness(.96)}
+button:focus-visible{outline:3px solid #93c5fd;outline-offset:2px}
+.progress-line{height:8px;background:#edf1f5;border-radius:99px;overflow:hidden;margin-top:8px}
+.progress-fill{height:100%;width:0;background:#2c6e91;transition:width .2s}
+.small-muted{font-size:.82rem;color:var(--muted)}
+.results-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:14px}
+.result-item{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;background:#fbfdff}
+.result-item .mini-ring{margin:0 auto 8px}
+.result-item b{font-size:.78rem;color:var(--navy);display:block}
+.result-item small{color:var(--muted);font-size:.72rem}
+.footer{text-align:center;color:var(--muted);font-size:.8rem;padding:12px}
+@media(max-width:760px){.dashboard{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr)}.choices{grid-template-columns:1fr}.qtop{grid-template-columns:1fr auto}.results-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{body{background:white}.panel,.question{box-shadow:none;break-inside:avoid}header{background:#17324d!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.actions{display:none}main{margin:10px auto}.question{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="hero">
+  <div class="eyebrow">Interactive analytical chemistry assessment</div>
+  <h1>Metric Significance Value (MSV)</h1>
+  <p>A structured framework for evaluating the scientific significance, added value, transparency, and practical utility of analytical chemistry assessment metrics.</p>
+</div></header>
+<main>
+  <section class="panel">
+    <h2>Assessment summary</h2>
+    <p class="intro">Select one response for each of the ten criteria. The total score and graphical representations update automatically.</p>
+    <div class="dashboard" style="margin-top:18px">
+      <div class="overall-wrap">
+        <div class="ring" id="overallRing" style="--value:0;--ring-color:#94a3b8" role="img" aria-label="Overall MSV score: 0 out of 100">
+          <div class="ring-content"><div class="ring-score" id="overallScore">0</div><div class="ring-denom">/ 100</div></div>
+        </div>
+        <div><div class="status" id="classification">Not yet classified</div><div class="status-note" id="interpretation">Complete the assessment to obtain the MSV classification.</div></div>
+      </div>
+      <div>
+        <div class="stats">
+          <div class="stat"><strong id="answered">0/10</strong><span>Questions answered</span></div>
+          <div class="stat"><strong id="remaining">10</strong><span>Questions remaining</span></div>
+          <div class="stat"><strong id="percentage">0%</strong><span>Completion</span></div>
+        </div>
+        <div class="progress-line"><div class="progress-fill" id="progress"></div></div>
+        <div class="legend">
+          <span><i class="dot" style="background:#14532d"></i>Highly significant</span>
+          <span><i class="dot" style="background:#16a34a"></i>Significant</span>
+          <span><i class="dot" style="background:#d97706"></i>Moderately significant</span>
+          <span><i class="dot" style="background:#dc2626"></i>Low significance</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>MSV assessment questions</h2>
+    <p class="small-muted">Each criterion contributes equally to the final score (maximum 10 points per question; maximum total 100 points).</p>
+    <div id="questions"></div>
+    <div class="actions">
+      <button class="primary" id="printBtn" type="button">Print / Save as PDF</button>
+      <button class="secondary" id="resetBtn" type="button">Reset assessment</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>Question-wise graphical profile</h2>
+    <p class="intro">Each ring represents the score assigned to one MSV criterion (10, 5, or 0 points). These individual rings are criterion-level indicators; the Table 4 classification thresholds apply to the overall score.</p>
+    <div class="results-grid" id="resultRings"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Overall MSV classification (Table 4)</h2>
+    <div style="overflow-x:auto">
+    <table style="width:100%;border-collapse:collapse;font-size:.9rem">
+      <thead><tr style="text-align:left;background:#f5f8fb"><th style="padding:11px;border-bottom:1px solid var(--line)">MSV score</th><th style="padding:11px;border-bottom:1px solid var(--line)">Significance category</th><th style="padding:11px;border-bottom:1px solid var(--line)">Interpretation</th><th style="padding:11px;border-bottom:1px solid var(--line)">Color</th></tr></thead>
+      <tbody>
+        <tr><td style="padding:11px;border-bottom:1px solid var(--line)">85–100</td><td style="padding:11px;border-bottom:1px solid var(--line)">Highly significant</td><td style="padding:11px;border-bottom:1px solid var(--line)">Strong evidence of scientific added value, suitable for broader application.</td><td style="padding:11px;border-bottom:1px solid var(--line)"><span style="color:#14532d;font-weight:800">Dark green</span></td></tr>
+        <tr><td style="padding:11px;border-bottom:1px solid var(--line)">70–84</td><td style="padding:11px;border-bottom:1px solid var(--line)">Significant</td><td style="padding:11px;border-bottom:1px solid var(--line)">Demonstrates meaningful utility but may have limitations requiring further validation or clarification.</td><td style="padding:11px;border-bottom:1px solid var(--line)"><span style="color:#16a34a;font-weight:800">Green</span></td></tr>
+        <tr><td style="padding:11px;border-bottom:1px solid var(--line)">50–69</td><td style="padding:11px;border-bottom:1px solid var(--line)">Moderately significant</td><td style="padding:11px;border-bottom:1px solid var(--line)">Provides some useful information but its added value is insufficient.</td><td style="padding:11px;border-bottom:1px solid var(--line)"><span style="color:#d97706;font-weight:800">Amber</span></td></tr>
+        <tr><td style="padding:11px"><escape><50</escape></td><td style="padding:11px">Low significance</td><td style="padding:11px">Limited evidence that the metric provides sufficient added value or reliability to justify its use.</td><td style="padding:11px"><span style="color:#dc2626;font-weight:800">Red</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+  <div class="footer">MSV – Metric Significance Value | Ten equally weighted criteria | Total score: 0–100</div>
+</main>
+<script>
+const criteria = [
+ {title:"Definition of a clear analytical problem",question:"What specific analytical chemistry problem does the metric address? Is this problem already adequately addressed by existing metrics?",desc:"Assess whether the metric identifies a specific unmet analytical problem and clearly justifies the need for its development.",options:[
+  ["Fulfilled",10,"A specific unmet analytical problem is clearly identified and justified."],
+  ["Partially fulfilled",5,"A problem is identified, but its importance or unmet nature is insufficiently justified."],
+  ["Not fulfilled / Not applicable",0,"No clear analytical problem or rationale is provided."]]},
+ {title:"Non-redundancy and demonstrated added value",question:"What information does this metric provide that cannot be obtained from currently available metrics? Does it provide genuine added value?",desc:"Determine whether the metric provides genuinely new or complementary information rather than repeating established tools.",options:[
+  ["Fulfilled",10,"Novel metric or provides complementary information that existing metrics do not adequately provide."],
+  ["Partially fulfilled",5,"Some additional information is provided, but overlap with existing metrics remains substantial or insufficiently demonstrated."],
+  ["Not fulfilled / Not applicable",0,"The metric provides essentially redundant information with no demonstrated added value."]]},
+ {title:"Scientific justification of measurable parameters",question:"Are the parameters included in the metric scientifically relevant? Are they based on measurable experimental data rather than arbitrary judgments?",desc:"Consider the scientific relevance of the parameters and whether they rely on measurable, experimentally derived, or objectively estimable information.",options:[
+  ["Fulfilled",10,"All major parameters have scientific justification and are based on measurable or objectively estimable data."],
+  ["Partially fulfilled",5,"Most parameters are justified, but some rely on weak justification or subjective estimation."],
+  ["Not fulfilled / Not applicable",0,"Parameters are largely arbitrary, poorly justified, or predominantly subjective."]]},
+ {title:"Justification of weighting and scoring",question:"Why was each parameter assigned its particular weight? Are the weights scientifically justified?",desc:"Evaluate whether the weights and scoring rules are supported by scientific, empirical, statistical, or logical evidence.",options:[
+  ["Fulfilled",10,"All weights and scoring rules are clearly justified using scientific, empirical, or logical evidence."],
+  ["Partially fulfilled",5,"The weighting/scoring system is explained but some assignments remain insufficiently justified."],
+  ["Not fulfilled / Not applicable",0,"Weights or scoring rules are arbitrary or unexplained."]]},
+ {title:"Discriminatory ability",question:"Can the metric distinguish between analytically different methods? Does a meaningful improvement in a method produce a meaningful change in the score?",desc:"Assess whether meaningful differences or improvements in analytical methods are reflected in the metric score.",options:[
+  ["Fulfilled",10,"Demonstrated ability to clearly distinguish methods with meaningful differences."],
+  ["Partially fulfilled",5,"Some discriminatory ability is demonstrated, but evidence is limited."],
+  ["Not fulfilled / Not applicable",0,"No evidence that the metric can distinguish meaningfully different methods."]]},
+ {title:"Reproducibility and minimization of assessor subjectivity",question:"Would different analysts obtain the same score using the same information? Are subjective decisions minimized?",desc:"Consider whether standardized definitions and scoring procedures enable different assessors to obtain comparable results.",options:[
+  ["Fulfilled",10,"Independent assessors obtain the same or highly comparable results using the same information."],
+  ["Partially fulfilled",5,"Reproducibility is partly demonstrated, but some assessor-dependent variability remains."],
+  ["Not fulfilled / Not applicable",0,"Reproducibility is not demonstrated and/or scoring is substantially subjective."]]},
+ {title:"Transparency of calculation and reporting",question:"Are all equations, parameters, scoring rules, thresholds and assumptions clearly reported? Can another researcher reproduce the calculation?",desc:"Check whether the calculation procedures, input data, assumptions, equations, and scoring rules are fully reported and reproducible.",options:[
+  ["Fulfilled",10,"Complete calculation procedures, input data, assumptions and scoring rules are transparently reported and reproducible."],
+  ["Partially fulfilled",5,"Most information is reported, but some data, assumptions or calculation details are missing."],
+  ["Not fulfilled / Not applicable",0,"Essential calculation procedures or assumptions are unavailable or unclear."]]},
+ {title:"Meaningful interpretation of the final score",question:"What does the final score actually mean? Are categories or thresholds scientifically justified?",desc:"Determine whether the numerical output has a clear interpretation and whether proposed categories or thresholds are justified.",options:[
+  ["Fulfilled",10,"The score has a clear interpretation and scientifically justified categories or thresholds."],
+  ["Partially fulfilled",5,"Interpretation is provided, but thresholds/categories are weakly justified or incomplete."],
+  ["Not fulfilled / Not applicable",0,"The numerical score lacks a clear or scientifically meaningful interpretation."]]},
+ {title:"Provision of actionable information",question:"After obtaining the score, can the analyst identify what should be improved? Does the metric indicate the source of poor performance?",desc:"Assess whether the metric identifies strengths and weaknesses and helps guide method selection or improvement.",options:[
+  ["Fulfilled",10,"The metric identifies important weaknesses and provides information that can directly guide method selection or improvement."],
+  ["Partially fulfilled",5,"The metric provides some useful information, but its ability to guide specific improvements is limited."],
+  ["Not fulfilled / Not applicable",0,"The metric produces mainly a numerical score without identifying weaknesses or guiding action."]]},
+ {title:"Comparison with established metrics",question:"Has the metric been evaluated alongside appropriate existing tools? Are similarities and differences critically discussed?",desc:"Evaluate whether relevant established metrics have been used to discuss similarities, differences, overlap, limitations, and complementary value.",options:[
+  ["Fulfilled",10,"Appropriate established metrics are used for comparison, and similarities, differences and complementary value are critically evaluated."],
+  ["Partially fulfilled",5,"Comparison with existing metrics is performed but is limited or insufficiently critical."],
+  ["Not fulfilled / Not applicable",0,"No meaningful comparison with relevant established metrics is provided."]]}
+];
+const scores = Array(10).fill(null);
+const colors = {10:"#16a34a",5:"#d97706",0:"#dc2626"};
+const questionHost = document.getElementById("questions");
+const ringHost = document.getElementById("resultRings");
+function makeRing(value,color,large=false){
+ const el=document.createElement("div"); el.className=large?"ring":"mini-ring";
+ el.style.setProperty("--value",value); el.style.setProperty("--ring-color",color);
+ return el;
+}
+function renderQuestions(){
+ criteria.forEach((c,i)=>{
+  const article=document.createElement("article"); article.className="question";
+  article.innerHTML=`<div class="qtop"><div><div class="qnum">Question ${i+1} of 10</div><div class="qtitle">${c.title}</div></div><div class="mini-wrap"><div class="mini-ring" id="mini-${i}" style="--value:0;--ring-color:#cbd5e1"><span id="mini-score-${i}">—</span></div><div class="mini-label" id="mini-label-${i}">Not answered</div></div></div><p class="qdesc">${c.question}</p><div class="small-muted">${c.desc}</div><div class="choices" style="margin-top:12px" id="choices-${i}"></div>`;
+  questionHost.appendChild(article);
+  const host=article.querySelector(`#choices-${i}`);
+  c.options.forEach((o,j)=>{
+   const classes=["fulfilled","partial","not"];
+   const wrap=document.createElement("div"); wrap.className=`choice ${classes[j]}`;
+   const id=`q${i}-o${j}`;
+   wrap.innerHTML=`<input type="radio" name="question-${i}" id="${id}" value="${o[1]}"><label for="${id}"><strong>${o[0]}</strong><span class="points">${o[1]} / 10 points</span><small>${o[2]}</small></label>`;
+   wrap.querySelector("input").addEventListener("change",()=>{scores[i]=o[1];update();});
+   host.appendChild(wrap);
+  });
+ });
+}
+function classify(score){
+ if(score>=85)return {name:"Highly significant",color:"#14532d",note:"Strong evidence of scientific added value, suitable for broader application."};
+ if(score>=70)return {name:"Significant",color:"#16a34a",note:"Demonstrates meaningful utility but may have limitations requiring further validation or clarification."};
+ if(score>=50)return {name:"Moderately significant",color:"#d97706",note:"Provides some useful information but its added value is insufficient."};
+ return {name:"Low significance",color:"#dc2626",note:"Limited evidence that the metric provides sufficient added value or reliability to justify its use."};
+}
+function update(){
+ const answered=scores.filter(x=>x!==null).length;
+ const total=scores.reduce((a,x)=>a+(x===null?0:x),0);
+ const pct=Math.round(answered/10*100);
+ document.getElementById("answered").textContent=`${answered}/10`;
+ document.getElementById("remaining").textContent=10-answered;
+ document.getElementById("percentage").textContent=pct+"%";
+ document.getElementById("progress").style.width=pct+"%";
+ document.getElementById("overallScore").textContent=total;
+ const ring=document.getElementById("overallRing");
+ const result=classify(total);
+ ring.style.setProperty("--value",total);
+ ring.style.setProperty("--ring-color",answered===0?"#94a3b8":result.color);
+ ring.setAttribute("aria-label",`Overall MSV score: ${total} out of 100`);
+ document.getElementById("classification").textContent=answered===10?result.name:(answered===0?"Not yet classified":"Provisional: "+result.name);
+ document.getElementById("classification").style.color=answered===0?"#64748b":result.color;
+ document.getElementById("interpretation").textContent=answered===10?result.note:`${answered} of 10 criteria completed. The displayed total is provisional until all questions are answered.`;
+ criteria.forEach((c,i)=>{
+  const s=scores[i], el=document.getElementById(`mini-${i}`);
+  el.style.setProperty("--value",s===null?0:s*10);
+  el.style.setProperty("--ring-color",s===null?"#cbd5e1":colors[s]);
+  document.getElementById(`mini-score-${i}`).textContent=s===null?"—":s;
+  document.getElementById(`mini-label-${i}`).textContent=s===null?"Not answered":s===10?"Fulfilled":s===5?"Partially fulfilled":"Not fulfilled / N.A.";
+ });
+ ringHost.innerHTML="";
+ criteria.forEach((c,i)=>{
+  const s=scores[i]; const card=document.createElement("div");card.className="result-item";
+  const r=makeRing(s===null?0:s*10,s===null?"#cbd5e1":colors[s]);
+  const t=document.createElement("span");t.textContent=s===null?"—":`${s}/10`;r.appendChild(t);
+  const b=document.createElement("b");b.textContent=`Criterion ${i+1}`;
+  const sm=document.createElement("small");sm.textContent=s===null?"Not answered":c.title;
+  card.append(r,b,sm);ringHost.appendChild(card);
+ });
+}
+document.getElementById("resetBtn").addEventListener("click",()=>{
+ if(!confirm("Reset all ten responses?"))return;
+ scores.fill(null);
+ document.querySelectorAll('input[type="radio"]').forEach(x=>x.checked=false);
+ update();window.scrollTo({top:0,behavior:"smooth"});
+});
+document.getElementById("printBtn").addEventListener("click",()=>window.print());
+renderQuestions();update();
+</script>
+</body>
+</html>
