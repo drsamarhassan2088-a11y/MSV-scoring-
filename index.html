@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MSV Scoring Framework</title>
+<meta name="claude:search" content="Interactive questionnaire for the Metric Significance Value (MSV) framework. A person answers ten questions, each with three choices, and gets a score from 0 to 100 with a significance category and a per-criterion breakdown. Used to judge whether an analytical chemistry assessment metric such as AGREE, GAPI or Eco-Scale is scientifically significant. Similar to a scoring checklist or rubric calculator.">
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--tx:#1d2a24;--mut:#5d6b64;--bd:#d9dfda;--ac:#1f7a5a;--acs:#e3f2ec;--wn:#b7791f;--bad:#b4443a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121815;--card:#1b2420;--tx:#e8eeea;--mut:#9aaaa1;--bd:#2d3a34;--ac:#4cc79a;--acs:#1f3a30;--wn:#e0a94a;--bad:#e5786d}}
+:root[data-theme="dark"]{--bg:#121815;--card:#1b2420;--tx:#e8eeea;--mut:#9aaaa1;--bd:#2d3a34;--ac:#4cc79a;--acs:#1f3a30;--wn:#e0a94a;--bad:#e5786d}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:1.6rem;margin:8px 0 4px}
+.sub{color:var(--mut);margin:0 0 16px}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:10px 0;z-index:5}
+.track{height:8px;background:var(--bd);border-radius:6px;overflow:hidden}
+.fill{height:100%;background:var(--ac);width:0;transition:width .3s}
+.meta{display:flex;justify-content:space-between;font-size:.85rem;color:var(--mut);margin-top:6px}
+.q{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin:14px 0}
+.q h2{font-size:1.05rem;margin:0 0 4px}
+.q .qt{color:var(--mut);margin:0 0 12px;font-size:.95rem}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;background:transparent;color:var(--tx);border:1.5px solid var(--bd);border-radius:10px;padding:10px 12px;margin:8px 0;font:inherit;cursor:pointer}
+.opt:hover{border-color:var(--ac)}
+.opt.sel{border-color:var(--ac);background:var(--acs)}
+.pts{flex:none;min-width:44px;text-align:center;font-weight:700;font-size:.8rem;padding:2px 6px;border-radius:20px;background:var(--bd)}
+.opt.sel .pts{background:var(--ac);color:var(--bg)}
+.lab{font-weight:600;display:block;font-size:.85rem}
+.btn{background:var(--ac);color:var(--bg);border:0;border-radius:10px;padding:12px 22px;font:inherit;font-weight:700;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--tx);border:1.5px solid var(--bd)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.res{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:20px;margin-top:14px;text-align:center}
+.big{font-size:3.4rem;font-weight:800;line-height:1}
+.cat{font-size:1.2rem;font-weight:700;margin:6px 0}
+.br{text-align:left;margin-top:18px}
+.br div.r{display:grid;grid-template-columns:1fr 70px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--bd);font-size:.9rem}
+.mini{height:6px;background:var(--bd);border-radius:4px;margin-top:4px;overflow:hidden}
+.mini i{display:block;height:100%}
+.tbl{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:10px}
+.tbl td{padding:6px 8px;border-top:1px solid var(--bd)}
+.note{color:var(--mut);font-size:.82rem;margin-top:22px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>MSV scoring framework</h1>
+<p class="sub">Metric Significance Value: answer the 10 questions about an assessment metric to get its score out of 100.</p>
+<div class="bar"><div class="track"><div class="fill" id="fill"></div></div><div class="meta"><span id="cnt">0 of 10 answered</span><span id="live">Score so far: 0</span></div></div>
+<div id="qs"></div>
+<div class="row"><button class="btn" id="go" disabled>Get my MSV score</button><button class="btn ghost" id="rst">Reset</button></div>
+<div id="out" hidden></div>
+<p class="note">Fulfilled = 10 points, partially fulfilled = 5, not fulfilled or not applicable = 0. Ten equally weighted criteria give a maximum of 100. Based on Elagamy &amp; Elattar, “MSV: Metric Significance Value.”</p>
+</main>
+<script>
+var Q=[
+["Define a clear analytical problem","What specific analytical chemistry problem does the metric address? Is this problem already adequately addressed by existing metrics?","A specific unmet analytical problem is clearly identified and justified.","A problem is identified, but its importance or unmet nature is insufficiently justified.","No clear analytical problem or rationale is provided."],
+["Non-redundancy and added value","What information does this metric provide that cannot be obtained from currently available metrics? Does it provide genuine added value?","Novel or complementary information that existing metrics do not adequately provide.","Some additional information is provided, but overlap with existing metrics remains substantial or insufficiently demonstrated.","The metric provides essentially redundant information with no demonstrated added value."],
+["Scientifically justified, measurable parameters","Are the parameters included in the metric scientifically relevant? Are they based on measurable experimental data rather than arbitrary judgments?","All major parameters have scientific justification and are based on measurable or objectively estimable data.","Most parameters are justified, but some rely on weak justification or subjective estimation.","Parameters are largely arbitrary, poorly justified, or predominantly subjective."],
+["Justified weighting and scoring","Why was each parameter assigned its particular weight? Are the weights scientifically justified?","All weights and scoring rules are clearly justified using scientific, empirical, or logical evidence.","The weighting/scoring system is explained but some assignments remain arbitrary or insufficiently justified.","Weights or scoring rules are arbitrary or unexplained."],
+["Discriminatory ability","Can the metric distinguish between analytically different methods? Does a meaningful improvement in a method produce a meaningful change in the score?","Demonstrated ability to clearly distinguish methods with meaningful differences.","Some discriminatory ability is demonstrated, but evidence is limited.","No evidence that the metric can distinguish meaningfully different methods."],
+["Reproducibility and low subjectivity","Would different analysts obtain the same score using the same information? Are subjective decisions minimized?","Independent assessors obtain the same or highly comparable results using the same information.","Reproducibility is partly demonstrated, but some assessor-dependent variability remains.","Reproducibility is not demonstrated and/or scoring is substantially subjective."],
+["Transparent calculation and reporting","Are all equations, parameters, scoring rules, thresholds and assumptions clearly reported? Can another researcher reproduce the calculation?","Complete calculation procedures, input data, assumptions and scoring rules are transparently reported and reproducible.","Most information is reported, but some data, assumptions or calculation details are missing.","Essential calculation procedures or assumptions are unavailable or unclear."],
+["Meaningful interpretation of the final score","What does the final score actually mean? Are categories or thresholds scientifically justified?","The score has a clear interpretation and scientifically justified categories or thresholds.","Interpretation is provided, but thresholds/categories are weakly justified or incomplete.","The numerical score lacks a clear or scientifically meaningful interpretation."],
+["Actionable information","After obtaining the score, can the analyst identify what should be improved? Does the metric indicate the source of poor performance?","The metric identifies important weaknesses and provides information that can directly guide method selection or improvement.","The metric provides some useful information, but its ability to guide specific improvements is limited.","The metric produces mainly a numerical score without identifying weaknesses or guiding action."],
+["Comparison with established metrics","Has the metric been evaluated alongside appropriate existing tools? Are similarities and differences critically discussed?","Appropriate established metrics are used for comparison, and similarities, differences and complementary value are critically evaluated.","Comparison with existing metrics is performed but is limited or insufficiently critical.","No meaningful comparison with relevant established metrics is provided."]
+];
+var L=[["Fulfilled",10],["Partially fulfilled",5],["Not fulfilled / N/A",0]];
+var A=new Array(10).fill(null);
+var qs=document.getElementById("qs");
+Q.forEach(function(q,i){
+ var d=document.createElement("div");d.className="q";
+ var h='<h2>'+(i+1)+'. '+q[0]+'</h2><p class="qt">'+q[1]+'</p>';
+ for(var k=0;k<3;k++){h+='<button class="opt" data-q="'+i+'" data-k="'+k+'"><span class="pts">'+L[k][1]+'</span><span><span class="lab">'+L[k][0]+'</span>'+q[2+k]+'</span></button>';}
+ d.innerHTML=h;qs.appendChild(d);
+});
+function upd(){
+ var n=0,s=0;A.forEach(function(v){if(v!==null){n++;s+=v;}});
+ document.getElementById("cnt").textContent=n+" of 10 answered";
+ document.getElementById("live").textContent="Score so far: "+s;
+ document.getElementById("fill").style.width=(n*10)+"%";
+ document.getElementById("go").disabled=n<10;
+}
+qs.addEventListener("click",function(e){
+ var b=e.target.closest(".opt");if(!b)return;
+ var i=+b.dataset.q,k=+b.dataset.k;
+ A[i]=L[k][1];
+ b.parentNode.querySelectorAll(".opt").forEach(function(o){o.classList.toggle("sel",o===b);});
+ upd();
+});
+function cat(s){
+ if(s>=85)return["Highly significant","Strong evidence of scientific added value, suitable for broader application.","var(--ac)"];
+ if(s>=70)return["Significant","Demonstrates meaningful utility but may have some limitations requiring further validation or clarification.","var(--ac)"];
+ if(s>=50)return["Moderately significant","Provides some useful information but its added value is insufficient.","var(--wn)"];
+ return["Low significance","Limited evidence that the metric provides sufficient added value or reliability to justify its use.","var(--bad)"];
+}
+document.getElementById("go").onclick=function(){
+ var s=A.reduce(function(a,b){return a+b;},0),c=cat(s);
+ var weak=[];
+ var rows=Q.map(function(q,i){
+  if(A[i]<10)weak.push((i+1)+". "+q[0]+" ("+A[i]+"/10)");
+  var col=A[i]==10?"var(--ac)":A[i]==5?"var(--wn)":"var(--bad)";
+  return '<div class="r"><div>'+(i+1)+'. '+q[0]+'<div class="mini"><i style="width:'+(A[i]*10)+'%;background:'+col+'"></i></div></div><b>'+A[i]+' / 10</b></div>';
+ }).join("");
+ var o=document.getElementById("out");
+ o.innerHTML='<div class="res"><div class="big" style="color:'+c[2]+'">'+s+'<span style="font-size:1.2rem;color:var(--mut)"> / 100</span></div><div class="cat" style="color:'+c[2]+'">'+c[0]+'</div><div>'+c[1]+'</div>'
+ +'<div class="br"><b>Breakdown by criterion</b>'+rows+'</div>'
+ +(weak.length?'<div class="br"><b>Criteria to strengthen</b><div style="color:var(--mut);font-size:.9rem;margin-top:4px">'+weak.join("; ")+'</div></div>':'<div class="br"><b>All ten criteria fully met.</b></div>')
+ +'<table class="tbl"><tr><td><b>85–100</b></td><td>Highly significant</td></tr><tr><td><b>70–84</b></td><td>Significant</td></tr><tr><td><b>50–69</b></td><td>Moderately significant</td></tr><tr><td><b>&lt;50</b></td><td>Low significance</td></tr></table></div>';
+ o.hidden=false;o.scrollIntoView({behavior:"smooth"});
+};
+document.getElementById("rst").onclick=function(){
+ A=new Array(10).fill(null);
+ document.querySelectorAll(".opt.sel").forEach(function(o){o.classList.remove("sel");});
+ document.getElementById("out").hidden=true;upd();window.scrollTo({top:0,behavior:"smooth"});
+};
+</script>
+</body>
+</html>
